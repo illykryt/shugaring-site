@@ -1,9 +1,8 @@
 'use client';
 
 import { AnimatePresence } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { styled } from 'styled-components';
-import { useIsomorphicLayoutEffect } from 'usehooks-ts';
 
 import { Container } from '@/components/Container';
 import { media } from '@/styles/theme';
@@ -40,22 +39,30 @@ const Title = styled.h2`
 `;
 
 const List = styled.div`
-  position: relative;
   width: 100%;
   max-width: 900px;
-  height: 360px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.lg};
+`;
+
+/** Fixed-height slot keeps the section height constant so it never jumps on rotation. */
+const Slot = styled.div`
+  position: relative;
+  width: 100%;
+  height: 150px;
 
   ${media.md`
-    height: 560px;
+    height: 200px;
   `}
 
   ${media.sm`
-    height: 600px;
+    height: 230px;
   `}
 
   ${media.xs`
-    height: 640px;
+    height: 250px;
   `}
 `;
 
@@ -114,21 +121,12 @@ const MOCK_REVIEWS: Review[] = [
   },
 ];
 
-const VARIANT = {
-  small: { scale: 0.85, opacity: 0.85 },
-  large: { scale: 1, opacity: 1 },
-} as const;
-
-const GAP_PX = 24;
-
 type TestimonialsSectionProps = {
   reviews?: Review[];
 };
 
 export const TestimonialsSection = ({ reviews = MOCK_REVIEWS }: TestimonialsSectionProps) => {
   const [start, setStart] = useState(0);
-  const topRef = useRef<HTMLDivElement>(null);
-  const [topHeight, setTopHeight] = useState(0);
 
   useEffect(() => {
     if (reviews.length <= 2) return;
@@ -140,39 +138,30 @@ export const TestimonialsSection = ({ reviews = MOCK_REVIEWS }: TestimonialsSect
     return () => clearInterval(id);
   }, [reviews.length]);
 
-  const top = reviews.length ? reviews[start % reviews.length] : null;
+  if (!reviews.length) return null;
 
-  useIsomorphicLayoutEffect(() => {
-    const measure = () => {
-      if (topRef.current) setTopHeight(topRef.current.offsetHeight);
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [top?.id]);
-
-  if (!top) return null;
-
+  const top = reviews[start % reviews.length];
   const bottom = reviews[(start + 1) % reviews.length];
   const showBottom = reviews.length > 1 && bottom.id !== top.id;
-  const largeTop = topHeight * VARIANT.small.scale + GAP_PX;
 
   return (
     <StyledContainer id="reviews">
       <Title>Відгуки</Title>
 
       <List>
-        <AnimatePresence initial={false}>
-          <TestimonialsItem key={top.id} review={top} variant="small" innerRef={topRef} />
-          {showBottom && (
-            <TestimonialsItem
-              key={bottom.id}
-              review={bottom}
-              variant="large"
-              offsetTop={largeTop}
-            />
-          )}
-        </AnimatePresence>
+        <Slot>
+          <AnimatePresence initial={false}>
+            <TestimonialsItem key={top.id} review={top} />
+          </AnimatePresence>
+        </Slot>
+
+        {showBottom && (
+          <Slot>
+            <AnimatePresence initial={false}>
+              <TestimonialsItem key={bottom.id} review={bottom} />
+            </AnimatePresence>
+          </Slot>
+        )}
       </List>
     </StyledContainer>
   );

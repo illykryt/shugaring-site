@@ -1,15 +1,12 @@
 import { motion } from 'motion/react';
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 
 import { media } from '@/styles/theme';
 import { Review } from '@/types/review';
 
-export const Card = styled(motion.div)<{ $variant: 'small' | 'large' }>`
+export const Card = styled(motion.div)`
   position: absolute;
-  left: 0;
-  right: 0;
-  margin-inline: auto;
-  max-width: 860px;
+  inset: 0;
   display: flex;
   align-items: flex-start;
   gap: ${({ theme }) => theme.spacing.xl};
@@ -17,13 +14,6 @@ export const Card = styled(motion.div)<{ $variant: 'small' | 'large' }>`
   background-color: ${({ theme }) => theme.colors.rewies};
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   will-change: transform, opacity;
-
-  transform-origin: top center;
-  ${({ $variant }) =>
-    $variant === 'small' &&
-    css`
-      top: 0;
-    `}
 
   ${media.md`
     flex-direction: column;
@@ -81,12 +71,7 @@ const Text = styled.p`
   overflow: hidden;
 `;
 
-const VARIANT = {
-  small: { scale: 0.85, opacity: 0.85 },
-  large: { scale: 1, opacity: 1 },
-} as const;
-
-const TRANSITION = { duration: 0.7, ease: [0.22, 1, 0.36, 1] } as const;
+const TRANSITION = { duration: 0.6, ease: [0.22, 1, 0.36, 1] } as const;
 
 const formatDate = (iso: string | null) => {
   if (!iso) return '';
@@ -107,26 +92,14 @@ const Stars = ({ rating }: { rating: number }) => (
 
 interface TestimonialsItemProps {
   review: Review;
-  variant: 'small' | 'large';
-  innerRef?: React.Ref<HTMLDivElement>;
-  offsetTop?: number;
 }
 
-export const TestimonialsItem = ({
-  review,
-  variant,
-  innerRef,
-  offsetTop,
-}: TestimonialsItemProps) => {
+export const TestimonialsItem = ({ review }: TestimonialsItemProps) => {
   return (
     <Card
-      ref={innerRef}
-      layout
-      $variant={variant}
-      style={variant === 'large' ? { top: offsetTop } : undefined}
-      initial={{ opacity: 0, y: 56, scale: VARIANT[variant].scale }}
-      animate={{ opacity: VARIANT[variant].opacity, y: 0, scale: VARIANT[variant].scale }}
-      exit={{ opacity: 0, y: -56 }}
+      initial={{ opacity: 0, y: 40 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -40 }}
       transition={TRANSITION}
     >
       <Author>
