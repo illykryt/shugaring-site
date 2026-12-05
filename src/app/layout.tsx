@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 
-import { HomepageLayout } from '@/components/HomepageLayout';
 import { Providers } from '@/components/Providers';
 import StyledComponentsRegistry from '@/styles/registry';
 
@@ -49,9 +48,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <StyledComponentsRegistry>
-          <Providers>
-            <HomepageLayout>{children}</HomepageLayout>
-          </Providers>
+          <Providers>{children}</Providers>
         </StyledComponentsRegistry>
       </body>
     </html>
