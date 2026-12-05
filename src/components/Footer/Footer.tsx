@@ -3,6 +3,7 @@ import { styled } from 'styled-components';
 
 import InstagramIcon from '@/assets/icons/instagram.svg';
 import TelegramIcon from '@/assets/icons/telegram.svg';
+import { media } from '@/styles/helpers/media';
 
 const Container = styled.footer`
   display: flex;
@@ -12,6 +13,11 @@ const Container = styled.footer`
   background-color: ${({ theme }) => theme.colors.primaryMain};
   padding: ${({ theme }) => `${theme.spacing.xxl} ${theme.spacing.lg}`};
   gap: ${({ theme }) => theme.spacing.xl};
+
+  ${media.md`
+    padding: ${({ theme }) => `${theme.spacing.xl} ${theme.spacing.md}`};
+    gap: ${({ theme }) => theme.spacing.lg};
+  `}
 `;
 
 const Wrapper = styled.div`
@@ -27,9 +33,16 @@ const Title = styled.h3`
   font-size: ${({ theme }) => theme.fontSize.text.md};
   color: ${({ theme }) => theme.colors.textPrimary};
   font-weight: ${({ theme }) => theme.fontWeight.medium};
-  line-height: 1;
+  line-height: 1.3;
   text-transform: uppercase;
   text-align: center;
+  max-width: 640px;
+
+  ${media.md`
+    font-size: ${({ theme }) => theme.fontSize.text.base};
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+  `}
 `;
 
 const SocialWrapper = styled.div`
@@ -47,18 +60,38 @@ const StyledLink = styled(NextLink)`
   text-decoration: none;
   color: ${({ theme }) => theme.colors.textPrimary};
 
+  justify-content: center;
+  transition: opacity ${({ theme }) => theme.transition.default};
+
+  &:hover {
+    opacity: 0.8;
+  }
+
   svg {
     width: 100%;
     height: 100%;
   }
+
+  ${media.md`
+    width: 44px;
+    height: 44px;
+  `}
+`;
+
+/* Instagram glyph has more internal padding in its viewBox than Telegram's —
+   scale it up so both icons look the same size. */
+const InstagramLink = styled(StyledLink)`
+  svg {
+    transform: scale(1.15);
+  }
 `;
 
 const PhoneNumber = styled(NextLink)`
+  line-height: 1.4;
   font-family: ${({ theme }) => theme.fonts.noirPro};
   font-size: ${({ theme }) => theme.fontSize.text.base};
   color: ${({ theme }) => theme.colors.textPrimary};
   font-weight: ${({ theme }) => theme.fontWeight.light};
-  line-height: 1;
   text-align: center;
   text-decoration: none;
 `;
@@ -77,11 +110,11 @@ export const Footer = () => {
         </Title>
 
         <SocialWrapper>
-          <StyledLink href="https://www.instagram.com/shugaring_studio/">
+          <InstagramLink href="https://www.instagram.com/shugaring_studio/" aria-label="Instagram">
             <InstagramIcon />
-          </StyledLink>
+          </InstagramLink>
 
-          <StyledLink href="https://t.me/shugaring_studio">
+          <StyledLink href="https://t.me/shugaring_studio" aria-label="Telegram">
             <TelegramIcon />
           </StyledLink>
         </SocialWrapper>

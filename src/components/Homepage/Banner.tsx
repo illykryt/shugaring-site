@@ -2,6 +2,8 @@
 
 import { styled } from 'styled-components';
 
+import { media } from '@/styles/helpers/media';
+
 const BannerContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -9,6 +11,13 @@ const BannerContainer = styled.div`
   justify-content: center;
   position: relative;
   height: 271px;
+
+  ${media.md`
+    height: auto;
+    margin-top: -64px;
+    padding-inline: 16px;
+    padding-bottom: 28px;
+  `}
 `;
 
 const BannerContent = styled.div`
@@ -29,6 +38,21 @@ const BannerContent = styled.div`
   width: auto;
   padding: ${({ theme }) => theme.spacing.lg} 120px;
   padding-bottom: ${({ theme }) => theme.spacing.xxl};
+
+  ${media.lg`
+    padding-inline: 48px;
+  `}
+
+  ${media.md`
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    min-height: 0;
+    gap: 16px;
+    padding: 32px 20px 52px;
+  `}
 `;
 
 const MainTitle = styled.h1`
@@ -38,7 +62,13 @@ const MainTitle = styled.h1`
   color: ${({ theme }) => theme.colors.textPrimary};
   line-height: 1;
   text-align: center;
-  text-wrap: auto;
+  text-wrap: balance;
+
+  ${media.md`
+    font-size: clamp(24px, 7.5vw, 34px);
+    line-height: 1.1;
+    overflow-wrap: normal;
+  `}
 `;
 
 const Subtitle = styled.h2`
@@ -48,6 +78,11 @@ const Subtitle = styled.h2`
   color: ${({ theme }) => theme.colors.headerText};
   line-height: 1;
   text-align: center;
+
+  ${media.md`
+    font-size: 22px;
+    line-height: 1.2;
+  `}
 `;
 
 const Description = styled.p`
@@ -56,6 +91,10 @@ const Description = styled.p`
   font-size: ${({ theme }) => theme.fontSize.text.base};
   color: ${({ theme }) => theme.colors.headerText};
   text-align: center;
+
+  ${media.md`
+    font-size: 15px;
+  `}
 `;
 
 const Button = styled.button`
@@ -81,6 +120,13 @@ const Button = styled.button`
   &:hover {
     background-color: ${({ theme }) => theme.colors.hover.accentSoft};
   }
+
+  ${media.md`
+    height: 52px;
+    bottom: -26px;
+    width: calc(100% - 40px);
+    font-size: 16px;
+  `}
 `;
 
 export const Banner = () => {
