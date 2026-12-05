@@ -1,9 +1,14 @@
 import { styled } from 'styled-components';
 
 import { Container } from '@/components/Container';
+import { media } from '@/styles/helpers/media';
 
 const StyledContainer = styled(Container)`
   padding-block: 0;
+
+  ${media.md`
+    padding-inline: ${({ theme }) => theme.spacing.md};
+  `}
 `;
 
 const Wrapper = styled.div`

@@ -20,7 +20,7 @@ const StyledImage = styled(Image)`
 export const HeroSection = () => {
   return (
     <HeroSectionContainer>
-      <StyledImage src={heroImage} alt="Hero" />
+      <StyledImage src={heroImage} alt="Hero" preload />
     </HeroSectionContainer>
   );
 };

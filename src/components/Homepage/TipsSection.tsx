@@ -8,6 +8,7 @@ import Slide5 from '@/assets/images/tips-slide-5.jpg';
 import Slide6 from '@/assets/images/tips-slide-6.jpg';
 import { Container } from '@/components/Container';
 import { Slider, type SliderSlide } from '@/components/Slider';
+import { media } from '@/styles/helpers/media';
 
 const advantages: SliderSlide[] = [
   {
@@ -202,6 +203,10 @@ const advantages: SliderSlide[] = [
 const StyledContainer = styled(Container)`
   justify-content: center;
   padding-inline: ${({ theme }) => theme.spacing.xl};
+
+  ${media.md`
+    padding-inline: ${({ theme }) => theme.spacing.md};
+  `}
 `;
 
 const SliderWrapper = styled.div`

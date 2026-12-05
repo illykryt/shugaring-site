@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { motion, type PanInfo } from 'motion/react';
 import NextImage, { type StaticImageData } from 'next/image';
 import React, { useState } from 'react';
 import { css, styled } from 'styled-components';
@@ -35,13 +35,17 @@ const ChevronIcon = ({ direction }: { direction: 'left' | 'right' }) => (
 
 const Root = styled.div`
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.lg};
+  width: 100%;
+`;
+
+const Row = styled.div`
+  display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.md};
   width: 100%;
-
-  ${media.md`
-    gap: ${theme.spacing.sm};
-  `}
 `;
 
 const Viewport = styled.div`
@@ -49,10 +53,34 @@ const Viewport = styled.div`
   overflow: hidden;
 `;
 
+const Dots = styled.div`
+  display: none;
+  gap: ${({ theme }) => theme.spacing.sm};
+
+  ${media.md`
+    display: flex;
+  `}
+`;
+
+const Dot = styled.button<{ $active: boolean }>`
+  width: ${({ $active }) => ($active ? '24px' : '8px')};
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background-color: ${({ theme, $active }) =>
+    $active ? theme.colors.accentSoft : theme.colors.primaryMain};
+  cursor: pointer;
+  transition:
+    width ${({ theme }) => theme.transition.default},
+    background-color ${({ theme }) => theme.transition.default};
+`;
+
 const Track = styled(motion.div)<{ $itemsPerView: number }>`
   display: flex;
   width: 100%;
   will-change: transform;
+  touch-action: pan-y;
 `;
 
 const Slide = styled.div<{ $itemsPerView: number }>`
@@ -67,6 +95,10 @@ const Slide = styled.div<{ $itemsPerView: number }>`
   ${media.lg`
     padding: 0 ${theme.spacing.md};
   `}
+
+  ${media.md`
+    padding: 0;
+  `}
 `;
 
 const ImageWrapper = styled.div<{ $variant: Variants }>`
@@ -76,10 +108,16 @@ const ImageWrapper = styled.div<{ $variant: Variants }>`
   aspect-ratio: 1 / 1;
   overflow: hidden;
   ${({ $variant }) => variants[$variant]}
+
+  ${media.md`
+    max-width: 360px;
+  `}
 `;
 
 const StyledNextImage = styled(NextImage)`
   object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
 `;
 
 const SlideTitle = styled.h3`
@@ -88,6 +126,10 @@ const SlideTitle = styled.h3`
   color: ${({ theme }) => theme.colors.textPrimary};
   font-weight: ${({ theme }) => theme.fontWeight.bold};
   margin: 0;
+
+  ${media.md`
+    font-size: 22px;
+  `}
 `;
 
 const SlideDescription = styled.p`
@@ -97,6 +139,11 @@ const SlideDescription = styled.p`
   font-weight: ${({ theme }) => theme.fontWeight.light};
   max-width: 260px;
   margin: 0;
+
+  ${media.md`
+    max-width: 340px;
+  `}
+
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -133,8 +180,7 @@ const ArrowButton = styled.button`
   }
 
   ${media.md`
-    width: 40px;
-    height: 40px;
+    display: none;
   `}
 `;
 
@@ -202,55 +248,83 @@ export const Slider = ({ slides, variant = 'circle' }: SliderProps) => {
   // against the viewport: one slide is (100 / itemsPerView)% per step.
   const offset = activeIndex * (100 / itemsPerView);
 
+  const handlePanEnd = (_: PointerEvent, info: PanInfo) => {
+    const SWIPE_THRESHOLD = 50;
+    // Ignore mostly-vertical gestures so page scrolling isn't hijacked.
+    if (Math.abs(info.offset.x) < Math.abs(info.offset.y)) return;
+
+    if (info.offset.x < -SWIPE_THRESHOLD || info.velocity.x < -500) handleNext();
+    else if (info.offset.x > SWIPE_THRESHOLD || info.velocity.x > 500) handlePrev();
+  };
+
   return (
     <Root>
-      <ArrowButton
-        type="button"
-        aria-label="Попередній слайд"
-        onClick={handlePrev}
-        disabled={activeIndex === 0}
-      >
-        <ChevronIcon direction="left" />
-      </ArrowButton>
-
-      <Viewport>
-        <Track
-          $itemsPerView={itemsPerView}
-          animate={{ x: `-${offset}%` }}
-          transition={{ duration: 0.4, ease: 'easeInOut' }}
+      <Row>
+        <ArrowButton
+          type="button"
+          aria-label="Попередній слайд"
+          onClick={handlePrev}
+          disabled={activeIndex === 0}
         >
-          {slides.map((slide) => (
-            <Slide key={slide.id} $itemsPerView={itemsPerView}>
-              <ImageWrapper $variant={variant}>
-                <StyledNextImage
-                  src={slide.image}
-                  alt={slide.title}
-                  fill
-                  sizes="(max-width: 767px) 80vw, (max-width: 1023px) 40vw, 30vw"
-                />
-              </ImageWrapper>
+          <ChevronIcon direction="left" />
+        </ArrowButton>
 
-              <SlideTitle>{slide.title}</SlideTitle>
-              <SlideDescription>{slide.description}</SlideDescription>
+        <Viewport>
+          <Track
+            $itemsPerView={itemsPerView}
+            animate={{ x: `-${offset}%` }}
+            onPanEnd={handlePanEnd}
+            transition={{ duration: 0.4, ease: 'easeInOut' }}
+          >
+            {slides.map((slide) => (
+              <Slide key={slide.id} $itemsPerView={itemsPerView}>
+                <ImageWrapper $variant={variant}>
+                  <StyledNextImage
+                    src={slide.image}
+                    alt={slide.title}
+                    fill
+                    draggable={false}
+                    sizes="(max-width: 767px) 90vw, (max-width: 1023px) 40vw, 30vw"
+                  />
+                </ImageWrapper>
 
-              {slide.content && (
-                <ReadMoreButton type="button" onClick={() => setOpenSlide(slide)}>
-                  Читати більше
-                </ReadMoreButton>
-              )}
-            </Slide>
+                <SlideTitle>{slide.title}</SlideTitle>
+                <SlideDescription>{slide.description}</SlideDescription>
+
+                {slide.content && (
+                  <ReadMoreButton type="button" onClick={() => setOpenSlide(slide)}>
+                    Читати більше
+                  </ReadMoreButton>
+                )}
+              </Slide>
+            ))}
+          </Track>
+        </Viewport>
+
+        <ArrowButton
+          type="button"
+          aria-label="Наступний слайд"
+          onClick={handleNext}
+          disabled={activeIndex >= maxIndex}
+        >
+          <ChevronIcon direction="right" />
+        </ArrowButton>
+      </Row>
+
+      {maxIndex > 0 && (
+        <Dots>
+          {Array.from({ length: maxIndex + 1 }, (_, i) => (
+            <Dot
+              key={i}
+              type="button"
+              $active={i === activeIndex}
+              aria-label={`Слайд ${i + 1}`}
+              aria-current={i === activeIndex}
+              onClick={() => setIndex(i)}
+            />
           ))}
-        </Track>
-      </Viewport>
-
-      <ArrowButton
-        type="button"
-        aria-label="Наступний слайд"
-        onClick={handleNext}
-        disabled={activeIndex >= maxIndex}
-      >
-        <ChevronIcon direction="right" />
-      </ArrowButton>
+        </Dots>
+      )}
 
       <Dialog open={openSlide !== null} onClose={() => setOpenSlide(null)} title={openSlide?.title}>
         {openSlide?.content}
