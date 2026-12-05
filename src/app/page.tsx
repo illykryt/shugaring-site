@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
+import { getSupabase, toCategory, toService } from '@/api/supabase';
 import { Homepage } from '@/components/Homepage';
-import { getCategories, getServices } from '@/services/priceService';
 import type { PriceGroup } from '@/types/pricing';
 
 export const dynamic = 'force-dynamic';
@@ -65,16 +65,34 @@ const webPageSchema = {
 export default async function Home() {
   let priceGroups: PriceGroup[] = [];
 
+  // Query Supabase directly: a server component must not fetch its own API over
+  // HTTP (on Hostinger the app is not reachable at localhost:PORT).
   try {
-    const [categoriesRes, servicesRes] = await Promise.all([getCategories(), getServices()]);
-    if (categoriesRes.success && servicesRes.success) {
-      priceGroups = categoriesRes.data.map((category) => ({
-        category,
-        services: servicesRes.data.filter((service) => service.categoryId === category.id),
-      }));
-    }
-  } catch {
-    // API недоступний — Homepage покаже порожній стан
+    const supabase = getSupabase();
+    const [categoriesRes, servicesRes] = await Promise.all([
+      supabase
+        .from('categories')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true }),
+      supabase
+        .from('services')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true }),
+    ]);
+
+    if (categoriesRes.error) throw categoriesRes.error;
+    if (servicesRes.error) throw servicesRes.error;
+
+    const services = servicesRes.data.map(toService);
+    priceGroups = categoriesRes.data.map(toCategory).map((category) => ({
+      category,
+      services: services.filter((service) => service.categoryId === category.id),
+    }));
+  } catch (error) {
+    // Supabase недоступний — Homepage покаже порожній стан
+    console.error('Failed to load pricing', error);
   }
 
   return (
