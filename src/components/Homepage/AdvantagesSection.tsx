@@ -16,13 +16,13 @@ const advantages: SliderSlide[] = [
     id: 'experience',
     image: Slide1,
     title: 'Досвід',
-    description: '5+ років роботи, сотні задоволених клієнток',
+    description: '7+ років роботи, сотні задоволених клієнток',
   },
   {
     id: 'materials',
     image: Slide2,
     title: 'Якість матеріалів',
-    description: 'Паста преміум-класу',
+    description: 'Всі метеріали преміум-класу',
   },
   {
     id: 'sterility',
