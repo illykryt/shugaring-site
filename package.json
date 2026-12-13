@@ -29,8 +29,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.108.2",
     "motion": "^12.16.0",
-    "next": "^16.1.6",
-    "next-auth": "^5.0.0-beta.28",
+    "next": "^16.5.1",
     "next-mdx-remote": "^6.0.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
@@ -43,9 +42,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@next/eslint-plugin-next": "^16.1.6",
-    "@svgr/core": "^8.1.0",
-    "@svgr/rollup": "^8.1.0",
+    "@next/eslint-plugin-next": "^16.5.1",
     "@svgr/webpack": "^8.1.0",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -53,7 +50,7 @@
     "@types/styled-components": "^5.1.34",
     "@typescript-eslint/eslint-plugin": "^8.33.1",
     "eslint": "^9",
-    "eslint-config-next": "16.2.0",
+    "eslint-config-next": "^16.5.1",
     "eslint-config-prettier": "^10.1.5",
     "eslint-import-resolver-typescript": "^4.4.4",
     "eslint-plugin-import": "^2.31.0",
@@ -66,5 +63,11 @@
     "prettier": "^3.5.3",
     "typescript": "^5",
     "typescript-eslint": "^8.56.1"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   }
 }
