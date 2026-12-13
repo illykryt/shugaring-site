@@ -2,65 +2,86 @@ import type { Metadata } from 'next';
 
 import { getSupabase, toCategory, toService } from '@/api/supabase';
 import { Homepage } from '@/components/Homepage';
+import { SITE_URL, site } from '@/config/site';
 import type { PriceGroup } from '@/types/pricing';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Epilstudio',
-  description: 'Shugaring Studio',
-  robots: {
-    index: true,
-    follow: true,
-    'max-image-preview': 'large',
-    'max-snippet': -1,
-    'max-video-preview': -1,
-  },
   alternates: {
     canonical: '/',
   },
-  openGraph: {
-    type: 'website',
-    url: '/',
-    title: 'Epilstudio',
-    description: 'Shugaring Studio',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Epilstudio',
-    description: 'Shugaring Studio',
-  },
 };
 
-const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Epilstudio',
-  url: 'https://www.epilstudio.com',
-  logo: 'https://www.epilstudio.com/assets/logo.png',
-  sameAs: [
-    'https://linkedin.com/company/epilstudio',
-    'https://x.com/epilstudio',
-    'https://instagram.com/epilstudio',
-  ],
-  description: 'Epilstudio is the #1 shugaring studio in the Kyiv.',
-};
+/** Structured data (schema.org) so Google can show the studio as a local business. */
+function buildJsonLd(priceGroups: PriceGroup[]) {
+  const businessId = `${SITE_URL}/#business`;
 
-const webPageSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: 'Epilstudio',
-  url: 'https://www.epilstudio.com/',
-  description: 'Epilstudio is the #1 shugaring studio in the Kyiv.',
-  keywords: [
-    'shugaring',
-    'shugaring studio',
-    'shugaring in Kyiv',
-    'shugaring in Ukraine',
-    'shugaring in Europe',
-    'shugaring in the world',
-  ],
-};
+  const offerCatalog = priceGroups.length
+    ? {
+        '@type': 'OfferCatalog',
+        name: 'Ціни та послуги',
+        itemListElement: priceGroups.map(({ category, services }) => ({
+          '@type': 'OfferCatalog',
+          name: category.title,
+          itemListElement: services.map((service) => ({
+            '@type': 'Offer',
+            price: service.price,
+            priceCurrency: 'UAH',
+            itemOffered: {
+              '@type': 'Service',
+              name: service.name,
+              ...(service.description ? { description: service.description } : {}),
+            },
+          })),
+        })),
+      }
+    : undefined;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BeautySalon',
+        '@id': businessId,
+        name: site.name,
+        alternateName: site.tagline,
+        description: site.description,
+        url: SITE_URL,
+        image: `${SITE_URL}/opengraph-image.jpg`,
+        logo: `${SITE_URL}/icon-512.png`,
+        telephone: site.phone,
+        priceRange: '₴₴',
+        currenciesAccepted: 'UAH',
+        address: { '@type': 'PostalAddress', ...site.address },
+        geo: { '@type': 'GeoCoordinates', ...site.geo },
+        hasMap: site.mapUrl,
+        areaServed: { '@type': 'City', name: 'Київ' },
+        sameAs: [site.social.instagram, site.social.telegram],
+        knowsLanguage: ['uk'],
+        ...(offerCatalog ? { hasOfferCatalog: offerCatalog } : {}),
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: site.name,
+        url: SITE_URL,
+        inLanguage: 'uk-UA',
+        publisher: { '@id': businessId },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${SITE_URL}/#webpage`,
+        url: SITE_URL,
+        name: site.title,
+        description: site.description,
+        inLanguage: 'uk-UA',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        about: { '@id': businessId },
+      },
+    ],
+  };
+}
 
 export default async function Home() {
   let priceGroups: PriceGroup[] = [];
@@ -99,11 +120,9 @@ export default async function Home() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(buildJsonLd(priceGroups)).replace(/</g, '\\u003c'),
+        }}
       />
       <Homepage priceGroups={priceGroups} />
     </>

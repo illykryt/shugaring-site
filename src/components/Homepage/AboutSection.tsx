@@ -102,7 +102,7 @@ export const AboutSection = () => {
         <ImageWrapper>
           <StyledNextImage
             src={AboutImage}
-            alt="About"
+            alt="Гладенька шкіра в зоні бікіні після шугарингу — біла лілія"
             fill
             sizes="(max-width: 1023px) 90vw, 562px"
           />
