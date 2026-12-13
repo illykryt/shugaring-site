@@ -1,7 +1,0 @@
-{
-  "name": "Epilstudio",
-  "short_name": "Epilstudio",
-  "start_url": "/",
-  "display": "browser",
-  "icons": [{ "src": "/favicon.ico", "sizes": "48x48", "type": "image/x-icon" }]
-}

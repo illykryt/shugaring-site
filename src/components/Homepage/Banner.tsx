@@ -2,6 +2,8 @@
 
 import { styled } from 'styled-components';
 
+import { site } from '@/config/site';
+import { useScrollToSection } from '@/hooks/useScrollToSection';
 import { media } from '@/styles/helpers/media';
 
 const BannerContainer = styled.div`
@@ -97,8 +99,12 @@ const Description = styled.p`
   `}
 `;
 
-const Button = styled.button`
+const Button = styled.a`
   all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   font-family: ${({ theme }) => theme.fonts.noirPro};
   position: absolute;
   left: 50%;
@@ -121,6 +127,11 @@ const Button = styled.button`
     background-color: ${({ theme }) => theme.colors.hover.accentSoft};
   }
 
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.textPrimary};
+    outline-offset: 3px;
+  }
+
   ${media.md`
     height: 52px;
     bottom: -26px;
@@ -130,6 +141,16 @@ const Button = styled.button`
 `;
 
 export const Banner = () => {
+  const scrollToSection = useScrollToSection();
+
+  // Phones and tablets dial straight away via the tel: link. A computer with a
+  // mouse usually can't place a call, so there we scroll to the contacts block
+  // (phone, Telegram, Instagram, address) instead.
+  const handleContactClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (canHover) scrollToSection(event, 'contacts');
+  };
+
   return (
     <BannerContainer>
       <BannerContent>
@@ -140,7 +161,13 @@ export const Banner = () => {
           дотримуюсь стерильності та створюю атмосферу комфорту.
         </Description>
 
-        <Button>Зв&apos;язатися зі мною</Button>
+        <Button
+          href={`tel:${site.phone}`}
+          onClick={handleContactClick}
+          aria-label={`Зв'язатися зі мною: ${site.phoneDisplay}`}
+        >
+          Зв&apos;язатися зі мною
+        </Button>
       </BannerContent>
     </BannerContainer>
   );

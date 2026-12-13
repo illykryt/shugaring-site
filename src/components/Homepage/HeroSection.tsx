@@ -20,7 +20,11 @@ const StyledImage = styled(Image)`
 export const HeroSection = () => {
   return (
     <HeroSectionContainer>
-      <StyledImage src={heroImage} alt="Hero" preload />
+      <StyledImage
+        src={heroImage}
+        alt="Гладенька шкіра ніг після шугарингу — студія епіляції Epilstudio в Києві"
+        preload
+      />
     </HeroSectionContainer>
   );
 };

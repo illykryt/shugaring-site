@@ -1,42 +1,55 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 
 import { Providers } from '@/components/Providers';
+import { SITE_URL, site } from '@/config/site';
 import StyledComponentsRegistry from '@/styles/registry';
 
-const metadataBase = process.env.NEXT_PUBLIC_API_URL
-  ? new URL(process.env.NEXT_PUBLIC_API_URL)
-  : undefined;
-
+// Icons come from file conventions in this folder: favicon.ico, icon.svg, apple-icon.png.
+// The social preview comes from opengraph-image.jpg; the manifest from manifest.ts.
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Epilstudio',
-    template: '%s | Epilstudio',
+    default: site.title,
+    template: `%s | ${site.name}`,
   },
-  description: 'Epilstudio is the #1 shugaring studio in the Kyiv.',
-  ...(metadataBase ? { metadataBase } : {}),
+  description: site.description,
+  keywords: [...site.keywords],
+  applicationName: site.name,
+  authors: [{ name: site.name, url: SITE_URL }],
+  creator: site.name,
+  publisher: site.name,
+  category: 'beauty',
   formatDetection: {
     telephone: false,
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
   },
-  manifest: '/manifest.json',
-  // icons: {
-  //   icon: [
-  //     { url: '/assets/logo/epi-16.png', sizes: '16x16', type: 'image/png' },
-  //     { url: '/assets/logo/epi-32.png', sizes: '32x32', type: 'image/png' },
-  //     { url: '/assets/logo/epi-48.png', sizes: '48x48', type: 'image/png' },
-  //     { url: '/assets/logo/epi-192.png', sizes: '192x192', type: 'image/png' },
-  //     { url: '/assets/logo/epi-512.png', sizes: '512x512', type: 'image/png' },
-  //   ],
-  //   apple: [
-  //     { url: '/assets/logo/epi-120.png', sizes: '120x120', type: 'image/png' },
-  //     { url: '/assets/logo/epi-152.png', sizes: '152x152', type: 'image/png' },
-  //     { url: '/assets/logo/epi-167.png', sizes: '167x167', type: 'image/png' },
-  //     { url: '/assets/logo/epi-180.png', sizes: '180x180', type: 'image/png' },
-  //   ],
-  // },
+  openGraph: {
+    type: 'website',
+    locale: site.locale,
+    siteName: site.name,
+    url: '/',
+    title: site.title,
+    description: site.description,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: site.title,
+    description: site.description,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: site.themeColor,
 };
 
 export default function RootLayout({
@@ -45,7 +58,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="uk">
       <body>
         <StyledComponentsRegistry>
           <Providers>{children}</Providers>

@@ -102,7 +102,7 @@ export const SpecialistSection = () => {
         <ImageWrapper>
           <StyledNextImage
             src={SpecialistImage}
-            alt="About"
+            alt="Майстер шугарингу та воскової епіляції Epilstudio"
             fill
             sizes="(max-width: 1023px) 90vw, 562px"
           />
