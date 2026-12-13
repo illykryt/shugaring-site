@@ -7,6 +7,9 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://epilstudio
   ''
 );
 
+/** Google Analytics 4 measurement ID from NEXT_PUBLIC_GA_ID. Unset → analytics off. */
+export const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+
 export const site = {
   name: 'Epilstudio',
   tagline: 'Студія гладенької шкіри',

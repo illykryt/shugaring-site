@@ -3,6 +3,17 @@ import type { NextConfig } from 'next';
 import { svgRules } from './config/svgRules';
 
 const nextConfig: NextConfig = {
+  // One canonical address for Google: www.epilstudio.com.ua → epilstudio.com.ua (301).
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.epilstudio.com.ua' }],
+        destination: 'https://epilstudio.com.ua/:path*',
+        permanent: true,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
